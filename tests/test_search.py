@@ -5,8 +5,14 @@ import unittest
 from unittest.mock import MagicMock, patch
 from urllib.parse import parse_qs, urlparse
 
-from folium_paper_mcp.constants import MAX_QUERY_CHARS, MAX_RESPONSE_BYTES
-from folium_paper_mcp.search import _format_abstract, search_papers
+from control_science_literature_mcp.constants import (
+    MAX_QUERY_CHARS,
+    MAX_RESPONSE_BYTES,
+)
+from control_science_literature_mcp.search import (
+    _format_abstract,
+    search_control_science_papers,
+)
 
 MOCK_RESPONSE = {
     "results": [
@@ -45,16 +51,18 @@ def _mock_response(payload):
 class PaperSearchTests(unittest.TestCase):
     @patch.dict(os.environ, {"OPENALEX_API_KEY": "secret-key"}, clear=True)
     @patch(
-        "folium_paper_mcp.search.effective_source_ids",
+        "control_science_literature_mcp.search.effective_source_ids",
         return_value=("S51360982", "S184954342"),
     )
-    @patch("folium_paper_mcp.search.urllib.request.urlopen")
+    @patch("control_science_literature_mcp.search.urllib.request.urlopen")
     def test_search_returns_structured_results(self, mock_urlopen, mock_source_ids):
         mock_urlopen.return_value = _mock_response(
             json.dumps(MOCK_RESPONSE).encode("utf-8")
         )
 
-        result = search_papers(query="attention mechanism", max_results=2)
+        result = search_control_science_papers(
+            query="attention mechanism", max_results=2
+        )
 
         self.assertEqual(result["query"], "attention mechanism")
         self.assertEqual(result["source"], "openalex")
@@ -113,30 +121,37 @@ class PaperSearchTests(unittest.TestCase):
         for kwargs, message in cases:
             with self.subTest(kwargs=kwargs):
                 with patch(
-                    "folium_paper_mcp.search.urllib.request.urlopen"
+                    "control_science_literature_mcp.search.urllib.request.urlopen"
                 ) as mock_urlopen:
-                    result = search_papers(**kwargs)
+                    result = search_control_science_papers(**kwargs)
 
                 self.assertEqual(result["error"]["code"], "invalid_arguments")
                 self.assertIn(message, result["error"]["message"])
                 mock_urlopen.assert_not_called()
 
-    def test_missing_api_key_is_rejected_without_network_access(self):
+    @patch(
+        "control_science_literature_mcp.search.effective_source_ids",
+        return_value=("S51360982",),
+    )
+    @patch("control_science_literature_mcp.search.urllib.request.urlopen")
+    def test_api_key_is_optional(self, mock_urlopen, mock_source_ids):
         with patch.dict(os.environ, {}, clear=True):
-            with patch(
-                "folium_paper_mcp.search.urllib.request.urlopen"
-            ) as mock_urlopen:
-                result = search_papers(query="robust control")
+            mock_urlopen.return_value = _mock_response(
+                json.dumps(MOCK_RESPONSE).encode("utf-8")
+            )
+            result = search_control_science_papers(query="robust control")
 
-        self.assertEqual(result["error"]["code"], "missing_api_key")
-        mock_urlopen.assert_not_called()
+        self.assertEqual(result["count"], 1)
+        request = mock_urlopen.call_args.args[0]
+        parameters = parse_qs(urlparse(request.full_url).query)
+        self.assertNotIn("api_key", parameters)
 
     @patch.dict(os.environ, {"OPENALEX_API_KEY": "super-secret-key"}, clear=True)
     @patch(
-        "folium_paper_mcp.search.effective_source_ids",
+        "control_science_literature_mcp.search.effective_source_ids",
         return_value=("S51360982",),
     )
-    @patch("folium_paper_mcp.search.urllib.request.urlopen")
+    @patch("control_science_literature_mcp.search.urllib.request.urlopen")
     def test_upstream_errors_are_redacted(self, mock_urlopen, mock_source_ids):
         mock_urlopen.side_effect = urllib.error.HTTPError(
             "https://api.openalex.org/works?api_key=super-secret-key",
@@ -146,7 +161,7 @@ class PaperSearchTests(unittest.TestCase):
             None,
         )
 
-        result = search_papers(query="robust control")
+        result = search_control_science_papers(query="robust control")
 
         rendered = json.dumps(result)
         self.assertEqual(result["error"]["code"], "openalex_http_error")
@@ -155,27 +170,27 @@ class PaperSearchTests(unittest.TestCase):
 
     @patch.dict(os.environ, {"OPENALEX_API_KEY": "secret-key"}, clear=True)
     @patch(
-        "folium_paper_mcp.search.effective_source_ids",
+        "control_science_literature_mcp.search.effective_source_ids",
         return_value=("S51360982",),
     )
-    @patch("folium_paper_mcp.search.urllib.request.urlopen")
+    @patch("control_science_literature_mcp.search.urllib.request.urlopen")
     def test_oversized_response_is_rejected(self, mock_urlopen, mock_source_ids):
         mock_urlopen.return_value = _mock_response(b"x" * (MAX_RESPONSE_BYTES + 1))
 
-        result = search_papers(query="robust control")
+        result = search_control_science_papers(query="robust control")
 
         self.assertEqual(result["error"]["code"], "openalex_response_too_large")
 
     @patch.dict(os.environ, {"OPENALEX_API_KEY": "secret-key"}, clear=True)
     @patch(
-        "folium_paper_mcp.search.effective_source_ids",
+        "control_science_literature_mcp.search.effective_source_ids",
         return_value=("S51360982",),
     )
-    @patch("folium_paper_mcp.search.urllib.request.urlopen")
+    @patch("control_science_literature_mcp.search.urllib.request.urlopen")
     def test_invalid_json_is_rejected(self, mock_urlopen, mock_source_ids):
         mock_urlopen.return_value = _mock_response(b"not-json")
 
-        result = search_papers(query="robust control")
+        result = search_control_science_papers(query="robust control")
 
         self.assertEqual(result["error"]["code"], "openalex_invalid_response")
 

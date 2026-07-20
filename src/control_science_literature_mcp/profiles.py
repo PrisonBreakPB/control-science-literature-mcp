@@ -21,19 +21,26 @@ class JournalConfigurationError(ValueError):
 
 def default_config_path(environ: Mapping[str, str] | None = None) -> Path:
     environment = os.environ if environ is None else environ
-    configured_path = environment.get("FOLIUM_PAPER_MCP_CONFIG", "").strip()
+    configured_path = environment.get(
+        "CONTROL_SCIENCE_LITERATURE_MCP_CONFIG", ""
+    ).strip()
     if configured_path:
         return Path(configured_path).expanduser()
 
     appdata = environment.get("APPDATA", "").strip()
     if appdata:
-        return Path(appdata) / "folium-paper-mcp" / "journals.json"
+        return Path(appdata) / "control-science-literature-mcp" / "journals.json"
 
     config_home = environment.get("XDG_CONFIG_HOME", "").strip()
     if config_home:
-        return Path(config_home) / "folium-paper-mcp" / "journals.json"
+        return Path(config_home) / "control-science-literature-mcp" / "journals.json"
 
-    return Path.home() / ".config" / "folium-paper-mcp" / "journals.json"
+    return (
+        Path.home()
+        / ".config"
+        / "control-science-literature-mcp"
+        / "journals.json"
+    )
 
 
 def effective_source_ids(config_path: Path | None = None) -> tuple[str, ...]:

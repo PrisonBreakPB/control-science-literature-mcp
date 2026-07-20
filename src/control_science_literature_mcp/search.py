@@ -40,7 +40,7 @@ class InvalidSearchArguments(ValueError):
     """Raised when a search argument is outside the supported bounds."""
 
 
-def search_papers(
+def search_control_science_papers(
     query: str,
     max_results: int = DEFAULT_RESULTS,
     sort: str = "relevance",
@@ -63,13 +63,6 @@ def search_papers(
     except InvalidSearchArguments as exc:
         return _error("invalid_arguments", str(exc))
 
-    api_key = os.environ.get("OPENALEX_API_KEY", "").strip()
-    if not api_key:
-        return _error(
-            "missing_api_key",
-            "OPENALEX_API_KEY must be set in the MCP server environment.",
-        )
-
     try:
         source_ids = effective_source_ids()
     except JournalConfigurationError as exc:
@@ -90,8 +83,10 @@ def search_papers(
             publication_type=normalized["publication_type"],
             language=normalized["language"],
         ),
-        "api_key": api_key,
     }
+    api_key = os.environ.get("OPENALEX_API_KEY", "").strip()
+    if api_key:
+        params["api_key"] = api_key
 
     try:
         data = _request_openalex(params)
@@ -242,7 +237,7 @@ def _request_openalex(params: dict[str, Any]) -> dict[str, Any]:
         url,
         headers={
             "Accept": "application/json",
-            "User-Agent": "folium-paper-mcp/0.1",
+            "User-Agent": "control-science-literature-mcp/0.1",
         },
     )
 

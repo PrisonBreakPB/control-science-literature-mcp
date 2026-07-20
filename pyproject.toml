@@ -3,9 +3,9 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "folium-paper-mcp"
+name = "control-science-literature-mcp"
 version = "0.1.0"
-description = "A read-only MCP server for structured academic paper search with OpenAlex."
+description = "A read-only MCP server for control science and engineering literature search with OpenAlex."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { file = "LICENSE" }
@@ -23,7 +23,7 @@ classifiers = [
 ]
 
 [project.scripts]
-folium-paper-mcp = "folium_paper_mcp.server:main"
+control-science-literature-mcp = "control_science_literature_mcp.server:main"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/folium_paper_mcp"]
+packages = ["src/control_science_literature_mcp"]

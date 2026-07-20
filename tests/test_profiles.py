@@ -3,8 +3,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from folium_paper_mcp.constants import CONTROL_JOURNALS
-from folium_paper_mcp.profiles import (
+from control_science_literature_mcp.constants import CONTROL_JOURNALS
+from control_science_literature_mcp.profiles import (
     JournalConfigurationError,
     default_config_path,
     effective_source_ids,
@@ -79,7 +79,11 @@ class JournalProfilesTests(unittest.TestCase):
 
     def test_environment_can_set_the_configuration_path(self):
         path = default_config_path(
-            {"FOLIUM_PAPER_MCP_CONFIG": "C:/research/journals.json"}
+            {
+                "CONTROL_SCIENCE_LITERATURE_MCP_CONFIG": (
+                    "C:/research/journals.json"
+                )
+            }
         )
 
         self.assertTrue(

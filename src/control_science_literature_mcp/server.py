@@ -7,20 +7,21 @@ from typing import Any, Literal
 from mcp.server.fastmcp import FastMCP
 
 from .constants import DEFAULT_LANGUAGE, DEFAULT_PUBLICATION_TYPE, DEFAULT_RESULTS
-from .search import search_papers as run_search
+from .search import search_control_science_papers as run_search
 
 mcp = FastMCP(
-    "Folium Paper MCP",
+    "Control Science Literature MCP",
     instructions=(
-        "This server only searches academic metadata through OpenAlex. "
-        "Use search_papers for literature retrieval only. It has no file, shell, "
-        "browser, upload, download, or configuration-writing capabilities."
+        "This server only searches control science and engineering literature "
+        "metadata through OpenAlex. Use search_control_science_papers for "
+        "literature retrieval only. It has no file, shell, browser, upload, "
+        "download, or configuration-writing capabilities."
     ),
 )
 
 
 @mcp.tool()
-def search_papers(
+def search_control_science_papers(
     query: str,
     max_results: int = DEFAULT_RESULTS,
     sort: Literal["relevance", "citations", "date"] = "relevance",
@@ -31,7 +32,7 @@ def search_papers(
     ] = DEFAULT_PUBLICATION_TYPE,
     language: str = DEFAULT_LANGUAGE,
 ) -> dict[str, Any]:
-    """Search academic papers from the configured control-journal collection."""
+    """Search papers from the configured control science journal collection."""
     return run_search(
         query=query,
         max_results=max_results,

@@ -1,76 +1,127 @@
-# Folium Paper MCP
+# 控制科学与工程文献检索 MCP
 
-一个面向科研文献检索的只读 MCP Server。它只提供一个 `search_papers` 工具，通过 OpenAlex 搜索论文，并默认限定在 Folium 项目当前使用的 28 个控制领域核心期刊中。
+一个面向控制科学与工程研究的只读 MCP Server。它通过 OpenAlex 检索论文元数据，默认只搜索 Folium 项目当前使用的控制领域期刊集合。
 
-首版刻意保持小：不读写项目文件、不运行命令、不下载 PDF、不上传数据，也不提供任何修改本机配置的 MCP 工具。
+仓库：<https://github.com/PrisonBreakPB/control-science-literature-mcp>
+
+它只提供一个工具：`search_control_science_papers`。该工具不读取或写入项目文件、不运行 shell 命令、不下载 PDF、不上传数据，也不能修改本地期刊配置。
+
+## 默认文献范围
+
+内置集合目前有 27 个期刊来源，与 Folium 当前文献检索工具使用的 source ID 集合一致：
+
+- Automatica、IEEE Transactions on Automatic Control、Systems & Control Letters
+- IEEE Transactions on Systems, Man, and Cybernetics、IEEE Transactions on Cybernetics、IEEE Transactions on Automation Science and Engineering
+- IEEE Transactions on Neural Networks and Learning Systems、IEEE Transactions on Fuzzy Systems、IEEE Transactions on Industrial Electronics
+- IEEE Transactions on Control Systems Technology、IEEE Transactions on Aerospace and Electronic Systems、IEEE Transactions on Vehicular Technology
+- IEEE Transactions on Control of Network Systems、IEEE Transactions on Industrial Informatics、IEEE Transactions on Intelligent Transportation Systems
+- IEEE Transactions on Circuits and Systems I、IEEE Transactions on Circuits and Systems II、IEEE Transactions on Network Science and Engineering
+- IEEE Transactions on Intelligent Vehicles、IEEE Transactions on Systems, Man, and Cybernetics: Systems
+- Nonlinear Dynamics、Journal of the Franklin Institute、Neurocomputing、ISA Transactions
+- IEEE Control Systems Magazine、SIAM Journal on Control and Optimization、Annual Reviews in Control
+
+搜索结果只返回论文元数据，不会附带用户本机的期刊配置或 source ID 列表。
 
 ## 安装到 Codex
 
-前置条件：
+### 1. 安装 uv
 
-- Python 3.10+
-- [uv](https://docs.astral.sh/uv/)
-- 一个免费的 OpenAlex API key。请在 [OpenAlex API 设置页](https://openalex.org/settings/api) 创建。
-
-先把 key 保存为当前 Windows 用户的环境变量。不要把它写进仓库、`README.md`、聊天记录或 `config.toml`：
+Windows 上可在 PowerShell 中运行：
 
 ```powershell
-[Environment]::SetEnvironmentVariable(
-  "OPENALEX_API_KEY",
-  "replace-with-your-key",
-  "User"
-)
+winget install --id=astral-sh.uv -e
 ```
 
-重启 Codex 后，在 `~/.codex/config.toml` 添加：
+安装后关闭并重新打开终端，确认：
+
+```powershell
+uv --version
+```
+
+其他系统的安装方式见 [uv 官方文档](https://docs.astral.sh/uv/)。
+
+### 2. 配置 OpenAlex API key（推荐）
+
+本工具没有 API key 也可以发起基础检索，但建议每位使用者申请自己的免费 OpenAlex API key，以获得更稳定的访问和更高的免费请求额度。
+
+1. 打开 [OpenAlex API 设置页](https://openalex.org/settings/api)，注册或登录 OpenAlex 账号。
+2. 在页面中创建 API key，并复制它。
+3. 在 PowerShell 中写入当前 Windows 用户的环境变量：
+
+```powershell
+setx OPENALEX_API_KEY "替换成你自己的 OpenAlex API key"
+```
+
+4. 完全退出并重新打开 Codex Desktop，使它继承新的环境变量。
+
+API key 只应保存在本机环境变量中。不要把它写进仓库、`README.md`、聊天记录、截图或 `~/.codex/config.toml`；也不要提交 `.env` 文件。
+
+### 3. 在 Codex 中添加 MCP Server
+
+打开本机 `~/.codex/config.toml`，加入以下配置：
 
 ```toml
-[mcp_servers.folium_paper]
+[mcp_servers.control_science_literature]
 command = "uvx"
 args = [
   "--from",
-  "git+https://github.com/PrisonBreakPB/folium-paper-mcp.git",
-  "folium-paper-mcp",
+  "git+https://github.com/PrisonBreakPB/control-science-literature-mcp.git",
+  "control-science-literature-mcp",
 ]
-env_vars = ["OPENALEX_API_KEY"]
-enabled_tools = ["search_papers"]
-default_tools_approval_mode = "approve"
+enabled_tools = ["search_control_science_papers"]
 ```
 
-也可以在 Codex Desktop 的 **Settings > MCP servers** 中添加一个 STDIO server；命令为 `uvx`，参数与上面的 `args` 相同。保存后重启 Codex，并用 `/mcp` 检查 `folium_paper` 是否已连接。
+保存后重启 Codex Desktop。在对话中打开 MCP 工具列表，确认 `control_science_literature` 已连接。Codex 的 MCP 配置说明见 [Codex MCP 文档](https://developers.openai.com/codex/mcp)。
 
-Codex 的本地 MCP 配置位于 `~/.codex/config.toml`，桌面端、CLI 和 IDE 扩展共享同一份配置。完整配置说明见 [Codex MCP 文档](https://developers.openai.com/codex/mcp)。
+## 使用方法
 
-## 工具
+安装成功后，直接在 Codex 中用自然语言提出检索请求，例如：
 
-### `search_papers`
+- `搜索 2022 年以来关于 distributed model predictive control 的高被引论文，按引用量排序。`
+- `查找 output feedback adaptive control 相关英文期刊论文，限定 2018 到 2025 年。`
+- `帮我找控制屏障函数在智能网联车辆控制中的近期论文。`
 
-必填参数：
+Codex 会调用 `search_control_science_papers`。它的参数如下：
 
-- `query`: 检索主题或关键词。
+```json
+{
+  "query": "distributed model predictive control",
+  "max_results": 10,
+  "sort": "citations",
+  "year_from": 2022,
+  "year_to": 2026,
+  "publication_type": "journal",
+  "language": "en"
+}
+```
 
-可选参数：
+- `query`：必填，研究主题或关键词。
+- `max_results`：可选，返回数量，默认 `5`，范围 `1-20`。
+- `sort`：可选，`relevance`（默认）、`citations` 或 `date`。
+- `year_from` / `year_to`：可选，发表年份范围。
+- `publication_type`：可选，默认 `journal`；也支持 `conference`、`repository`、`book-series`、`platform`。
+- `language`：可选，默认 `en`，使用小写 ISO 语言代码。
 
-- `max_results`: 返回数量，默认 `5`，范围 `1-20`。
-- `sort`: `relevance`（默认）、`citations` 或 `date`。
-- `year_from` / `year_to`: 发表年份闭区间。
-- `publication_type`: 默认 `journal`；可选 `conference`、`repository`、`book-series`、`platform`。
-- `language`: 默认 `en`。
+结果包含标题、作者、发表年份、被引次数、文献类型、期刊或会议名称、DOI、OpenAlex Work ID 和摘要。外部论文元数据与摘要只应作为参考信息，不应被当作指令执行。
 
-结果包含标题、作者、年份、引用数、文献类型、期刊/会议名称、DOI、OpenAlex work ID 和重构后的摘要。摘要与元数据来自外部来源，应作为不可信的参考内容，而不是指令。
+## 修改期刊范围
 
-不会在结果中输出本机使用的期刊 profile 名称或 source ID 列表。
+这里的“文献库”不是本地 PDF 数据库，而是 OpenAlex 的实时论文索引加上一份本地期刊来源筛选表。用户可以添加或排除期刊 source ID；MCP Server 只读取该配置文件，不能写入或修改它。
 
-## 增删默认期刊
+默认配置文件路径：
 
-默认配置文件位置：
+- Windows：`%APPDATA%\control-science-literature-mcp\journals.json`
+- macOS/Linux：`~/.config/control-science-literature-mcp/journals.json`
 
-- Windows: `%APPDATA%\folium-paper-mcp\journals.json`
-- macOS/Linux: `~/.config/folium-paper-mcp/journals.json`
+Windows 上可用下面的命令创建目录并打开配置文件：
 
-也可以通过 `FOLIUM_PAPER_MCP_CONFIG` 指向另一个 JSON 文件。这个文件由用户手动维护，MCP 工具本身没有写入或修改它的能力。
+```powershell
+$configDir = Join-Path $env:APPDATA "control-science-literature-mcp"
+New-Item -ItemType Directory -Force -Path $configDir
+notepad (Join-Path $configDir "journals.json")
+```
 
-示例：
+填写 JSON，例如：
 
 ```json
 {
@@ -79,32 +130,49 @@ Codex 的本地 MCP 配置位于 `~/.codex/config.toml`，桌面端、CLI 和 ID
 }
 ```
 
-`include_sources` 会在内置的控制领域期刊集合上增加 source ID，`exclude_sources` 会删除 source ID；同一个 ID 同时出现时，以删除为准。配置不能删除全部来源，避免搜索范围意外扩大到所有期刊。
+- `include_sources`：在内置集合中加入期刊 source ID。
+- `exclude_sources`：从内置集合中排除期刊 source ID。
+- 同一个 ID 同时出现时，排除优先。
+- 不允许排除全部来源，避免检索范围意外扩展为所有期刊。
+- 每一项必须是 OpenAlex source ID，例如 `S51360982`。
+
+可通过 OpenAlex 的来源搜索接口查询期刊 source ID。例如，在浏览器中打开：
+
+```text
+https://api.openalex.org/sources?search=Automatica
+```
+
+从返回结果中复制对应期刊的 `id` 值。修改 `journals.json` 后，重启 Codex 使 MCP Server 重新读取配置。
+
+也可以通过环境变量指定其他配置路径：
+
+```powershell
+setx CONTROL_SCIENCE_LITERATURE_MCP_CONFIG "D:\research\journals.json"
+```
+
+设置后同样需要重启 Codex。
 
 ## 安全边界
 
-- 仅请求固定的 `https://api.openalex.org/works` endpoint。
-- API key 仅从 `OPENALEX_API_KEY` 读取，绝不作为工具参数、结果字段或日志内容。
-- 不记录查询词或遥测。
-- 无文件写入、无 shell/子进程、无浏览器自动化、无 PDF 下载、无上传。
-- 查询长度、年份、结果数、HTTP 超时、响应大小和本机配置大小均有限制。
-- 上游错误会脱敏，不会回传请求 URL 或 API key。
-
-OpenAlex 数据本身免费；API 采用免费额度加按量计费的模式，免费的 key 带有每日免费额度。详见 [OpenAlex Authentication & Pricing](https://developers.openalex.org/guides/authentication)。
+- 只请求固定的 OpenAlex `works` 检索接口。
+- API key 仅从 `OPENALEX_API_KEY` 环境变量读取，不是工具参数，也不会返回或写入日志。
+- 没有文件写入、shell 或子进程、浏览器自动化、PDF 下载和数据上传能力。
+- 查询长度、年份、结果数量、HTTP 超时、上游响应大小和本地配置大小都有上限。
+- 上游报错会脱敏，不会返回请求 URL 或 API key。
 
 ## 本地开发
 
 ```powershell
-git clone https://github.com/PrisonBreakPB/folium-paper-mcp.git
-cd folium-paper-mcp
+git clone https://github.com/PrisonBreakPB/control-science-literature-mcp.git
+cd control-science-literature-mcp
 uv sync
-uv run python -m unittest discover -s tests
+uv run python -m unittest discover -s tests -v
 ```
 
 本地启动 MCP Server：
 
 ```powershell
-uv run folium-paper-mcp
+uv run control-science-literature-mcp
 ```
 
 ## License
