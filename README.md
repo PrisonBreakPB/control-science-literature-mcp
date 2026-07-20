@@ -28,6 +28,24 @@
 
 当前版本只检索配置的期刊集合，不覆盖会议论文和预印本。用户明确需要会议、预印本、其他数据库，或进行跨学科的广泛检索时，应使用相应来源补充。
 
+## 可选 Codex Skill
+
+仓库还附带了一个精简的 Codex skill：`.agents/skills/control-literature-search/SKILL.md`。它将控制领域的文献检索请求引导到本 MCP 的 `search_control_science_papers`，负责关键词提炼、中文关键词转英文、年份和排序筛选以及候选论文整理。
+
+该 skill 只保留本 MCP 支持的期刊检索流程：不会调用网页搜索、arXiv、PDF、浏览器、文件、shell 或论文校验工具；它也不能替代下面的 MCP Server 安装步骤。
+
+在完成 MCP Server 配置后，可将这个 skill 安装为当前 Windows 用户的 Codex personal skill：
+
+```powershell
+git clone https://github.com/PrisonBreakPB/control-science-literature-mcp.git
+cd control-science-literature-mcp
+$skillDir = Join-Path $HOME ".agents\skills\control-literature-search"
+New-Item -ItemType Directory -Force -Path $skillDir
+Copy-Item .\.agents\skills\control-literature-search\SKILL.md $skillDir -Force
+```
+
+随后完全重启 Codex Desktop。Codex 会从用户目录的 `.agents/skills/` 发现这个 skill；也会从当前项目仓库的 `.agents/skills/` 发现项目级 skill。安装说明见 [Codex Skills 文档](https://developers.openai.com/codex/skills)。
+
 ## 安装到 Codex
 
 首次安装需要能访问 GitHub 和 Python 包源，并安装 Git 与 uv。
