@@ -24,7 +24,23 @@
 
 ## 安装到 Codex
 
-### 1. 安装 uv
+首次安装需要能访问 GitHub 和 Python 包源，并安装 Git 与 uv。
+
+### 1. 安装 Git
+
+Windows 上可在 PowerShell 中运行：
+
+```powershell
+winget install --id Git.Git -e
+```
+
+安装后关闭并重新打开终端，确认：
+
+```powershell
+git --version
+```
+
+### 2. 安装 uv
 
 Windows 上可在 PowerShell 中运行：
 
@@ -40,7 +56,7 @@ uv --version
 
 其他系统的安装方式见 [uv 官方文档](https://docs.astral.sh/uv/)。
 
-### 2. 配置 OpenAlex API key（推荐）
+### 3. 配置 OpenAlex API key（推荐）
 
 本工具没有 API key 也可以发起基础检索，但建议每位使用者申请自己的免费 OpenAlex API key，以获得更稳定的访问和更高的免费请求额度。
 
@@ -56,7 +72,7 @@ setx OPENALEX_API_KEY "替换成你自己的 OpenAlex API key"
 
 API key 只应保存在本机环境变量中。不要把它写进仓库、`README.md`、聊天记录、截图或 `~/.codex/config.toml`；也不要提交 `.env` 文件。
 
-### 3. 在 Codex 中添加 MCP Server
+### 4. 在 Codex 中添加 MCP Server
 
 打开本机 `~/.codex/config.toml`，加入以下配置：
 
