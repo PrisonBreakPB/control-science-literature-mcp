@@ -12,8 +12,8 @@ from datetime import datetime, timezone
 from typing import Any
 
 from .constants import (
+    COVERAGE_NOTE,
     DEFAULT_LANGUAGE,
-    DEFAULT_PUBLICATION_TYPE,
     DEFAULT_RESULTS,
     MAX_ABSTRACT_CHARS,
     MAX_ABSTRACT_WORDS,
@@ -22,7 +22,6 @@ from .constants import (
     MAX_RESULTS,
     OPENALEX_WORKS_URL,
     REQUEST_TIMEOUT_SECONDS,
-    VALID_PUBLICATION_TYPES,
     VALID_SORTS,
 )
 from .profiles import JournalConfigurationError, effective_source_ids
@@ -46,7 +45,6 @@ def search_control_science_papers(
     sort: str = "relevance",
     year_from: int | None = None,
     year_to: int | None = None,
-    publication_type: str = DEFAULT_PUBLICATION_TYPE,
     language: str = DEFAULT_LANGUAGE,
 ) -> dict[str, Any]:
     """Search OpenAlex for academic papers using the configured journal collection."""
@@ -57,7 +55,6 @@ def search_control_science_papers(
             sort=sort,
             year_from=year_from,
             year_to=year_to,
-            publication_type=publication_type,
             language=language,
         )
     except InvalidSearchArguments as exc:
@@ -80,7 +77,6 @@ def search_control_science_papers(
             source_ids=source_ids,
             year_from=normalized["year_from"],
             year_to=normalized["year_to"],
-            publication_type=normalized["publication_type"],
             language=normalized["language"],
         ),
     }
@@ -118,6 +114,7 @@ def search_control_science_papers(
     result: dict[str, Any] = {
         "query": normalized["query"],
         "source": "openalex",
+        "coverage_note": COVERAGE_NOTE,
         "count": len(papers),
         "results": papers,
     }
@@ -133,7 +130,6 @@ def _validate_arguments(
     sort: object,
     year_from: object,
     year_to: object,
-    publication_type: object,
     language: object,
 ) -> dict[str, Any]:
     if not isinstance(query, str):
@@ -161,14 +157,6 @@ def _validate_arguments(
     if year_from is not None and year_to is not None and year_from > year_to:
         raise InvalidSearchArguments("year_from must not be later than year_to.")
 
-    if (
-        not isinstance(publication_type, str)
-        or publication_type not in VALID_PUBLICATION_TYPES
-    ):
-        raise InvalidSearchArguments(
-            f"publication_type must be one of: {', '.join(VALID_PUBLICATION_TYPES)}."
-        )
-
     if not isinstance(language, str) or not _LANGUAGE_PATTERN.fullmatch(language):
         raise InvalidSearchArguments(
             "language must be a lowercase ISO 639-1 or ISO 639-2 code."
@@ -180,7 +168,6 @@ def _validate_arguments(
         "sort": sort,
         "year_from": year_from,
         "year_to": year_to,
-        "publication_type": publication_type,
         "language": language,
     }
 
@@ -212,12 +199,11 @@ def _filter_parameter(
     source_ids: tuple[str, ...],
     year_from: int | None,
     year_to: int | None,
-    publication_type: str,
     language: str,
 ) -> str:
     filters = [
         f"primary_location.source.id:{'|'.join(source_ids)}",
-        f"primary_location.source.type:{publication_type}",
+        "primary_location.source.type:journal",
         f"language:{language}",
     ]
 
@@ -237,7 +223,7 @@ def _request_openalex(params: dict[str, Any]) -> dict[str, Any]:
         url,
         headers={
             "Accept": "application/json",
-            "User-Agent": "control-science-literature-mcp/0.1",
+            "User-Agent": "control-science-literature-mcp/0.2",
         },
     )
 

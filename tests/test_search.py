@@ -1,11 +1,13 @@
 import json
 import os
+import inspect
 import urllib.error
 import unittest
 from unittest.mock import MagicMock, patch
 from urllib.parse import parse_qs, urlparse
 
 from control_science_literature_mcp.constants import (
+    COVERAGE_NOTE,
     MAX_QUERY_CHARS,
     MAX_RESPONSE_BYTES,
 )
@@ -66,6 +68,7 @@ class PaperSearchTests(unittest.TestCase):
 
         self.assertEqual(result["query"], "attention mechanism")
         self.assertEqual(result["source"], "openalex")
+        self.assertEqual(result["coverage_note"], COVERAGE_NOTE)
         self.assertEqual(result["count"], 1)
         self.assertEqual(
             result["results"][0],
@@ -104,6 +107,11 @@ class PaperSearchTests(unittest.TestCase):
         )
         self.assertIn("primary_location.source.type:journal", filters)
         self.assertIn("language:en", filters)
+
+    def test_publication_type_is_not_a_search_parameter(self):
+        parameters = inspect.signature(search_control_science_papers).parameters
+
+        self.assertNotIn("publication_type", parameters)
 
     def test_invalid_arguments_are_rejected_without_network_access(self):
         cases = [

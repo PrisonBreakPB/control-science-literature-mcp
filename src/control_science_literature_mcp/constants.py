@@ -10,15 +10,11 @@ MAX_RESPONSE_BYTES = 1_000_000
 MAX_CONFIG_BYTES = 64 * 1024
 REQUEST_TIMEOUT_SECONDS = 15
 
-DEFAULT_PUBLICATION_TYPE = "journal"
 DEFAULT_LANGUAGE = "en"
 VALID_SORTS = ("relevance", "citations", "date")
-VALID_PUBLICATION_TYPES = (
-    "journal",
-    "conference",
-    "repository",
-    "book-series",
-    "platform",
+COVERAGE_NOTE = (
+    "Results are limited to the configured core journal collection for "
+    "control science and engineering."
 )
 
 # Control theory core journals, shared with Folium's paper_search tool.
